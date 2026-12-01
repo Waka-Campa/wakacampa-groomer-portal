@@ -150,8 +150,57 @@ button.go:disabled{opacity:.45;cursor:not-allowed}
 a{color:var(--accent)}
 footer{color:var(--ink-3);font-size:12px;text-align:center;padding:20px 0 0;line-height:1.5}
 </style>
+<style>
+/* Theme switch. The palettes above already answer to data-theme; this only
+   gives the groomer a way to set it, and remembers the choice per device. */
+.theme-toggle{position:fixed;z-index:50;
+  top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));
+  width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);
+  border-radius:50%;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.theme-toggle:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.theme-toggle svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle .moon{display:none}
+:root[data-theme="dark"] .theme-toggle .sun{display:none}
+:root[data-theme="dark"] .theme-toggle .moon{display:block}
+header{padding-right:52px}
+@media print{.theme-toggle{display:none}}
+</style>
+<script>
+// Runs before the page paints, so a saved choice never flashes the other theme.
+(function(){
+  var t = null;
+  try { t = localStorage.getItem('wc-theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') {
+    t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
 </head>
 <body>
+<button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to dark mode" title="Switch to dark mode">
+  <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+  <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
+</button>
+<script>
+(function(){
+  var root = document.documentElement, btn = document.getElementById('themeToggle');
+  function label(){
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    btn.setAttribute('aria-label', 'Switch to ' + next + ' mode');
+    btn.title = 'Switch to ' + next + ' mode';
+  }
+  btn.addEventListener('click', function(){
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('wc-theme', next); } catch (e) {}
+    label();
+  });
+  label();
+})();
+</script>
 <div class="wrap">
 
 <header>
